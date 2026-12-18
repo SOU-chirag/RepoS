@@ -1,0 +1,17 @@
+digraph ActivityB {
+  rankdir=TB; nodesep=0.45; ranksep=0.4; fontname="Helvetica"; labelloc=t; label="Activity Diagram (part 2 of 2) - Score, rank, save and show results"; fontsize=18;
+  node [fontname="Helvetica", fontsize=13, shape=box, style="rounded,filled", fillcolor="#d9f1ee", color="#0f766e"];
+  edge [fontname="Helvetica", fontsize=12, color="#334756"];
+  cont [shape=circle, label="A", width=0.4, style=filled, fillcolor="#ffffff", color="#334756"];
+  endok [shape=doublecircle, label="", width=0.24, style=filled, fillcolor=black];
+  a7 [label="Recommender: estimate difficulty and score each issue\n(skills 40, interests 20, difficulty fit 25,\nproject health 10, issue quality 5);\nfind skills to learn"];
+  a8 [label="Sort by score, keep at most 4 issues\nper repository, take top 20"];
+  d6 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="AI summary requested\nand LLM configured?"];
+  a9 [label="Add short AI explanation\nto top 3 results", style="rounded,filled,dashed", fillcolor="#ffffff"];
+  a10 [label="Save recommendation run in MongoDB"];
+  a11 [label="Browser shows cards: match score, difficulty,\nskills to learn, reasons, GitHub link"];
+  d7 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="User gives\nfeedback?"];
+  a12 [label="POST /api/feedback\nsaved in MongoDB"];
+  cont -> a7 -> a8 -> d6; d6 -> a9 [label="yes"]; d6 -> a10 [label="no"]; a9 -> a10;
+  a10 -> a11 -> d7; d7 -> a12 [label="yes"]; d7 -> endok [label="no"]; a12 -> endok;
+}

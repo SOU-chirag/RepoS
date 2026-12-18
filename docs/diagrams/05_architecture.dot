@@ -1,0 +1,34 @@
+digraph Arch {
+  rankdir=LR; nodesep=0.35; ranksep=0.8; fontname="Helvetica"; labelloc=t; label="System Architecture - RepoLens"; fontsize=18;
+  node [fontname="Helvetica", fontsize=13, shape=box, style="rounded,filled", fillcolor="#d9f1ee", color="#0f766e"];
+  edge [fontname="Helvetica", fontsize=11, color="#334756"];
+
+  subgraph cluster_client { label="Presentation layer (browser)"; style="rounded,filled"; fillcolor="#fff3d6"; color="#b45309"; fontsize=13;
+    FE [label="React.js app (Vite)\nHTML5, CSS3, fetch API\nform, result cards, feedback,\nadmin dashboard", fillcolor="#ffffff"]; }
+
+  subgraph cluster_node { label="REST gateway - Node.js / Express"; style="rounded,filled"; fillcolor="#e8eefc"; color="#1d4ed8"; fontsize=13;
+    GW [label="server/app.js\nserves React build,\nrate limiting, logging,\n/api proxy", fillcolor="#ffffff"]; }
+
+  subgraph cluster_api { label="Recommendation engine - Python (FastAPI)"; style="rounded,filled"; fillcolor="#f4f7f8"; color="#0f766e"; fontsize=13;
+    API [label="main.py\nREST endpoints,\nerror handlers, admin check"];
+    VAL [label="schemas.py\nPydantic validation"];
+    REC [label="recommender.py\nrule-based scoring +\nscikit-learn TF-IDF similarity,\ndifficulty, skills to learn"];
+    GHC [label="github_client.py\nqueries, API calls,\nrate-limit handling"];
+    ST  [label="store.py\nMongoStore"];
+    LLM [label="llm_helper.py\n(optional)", style="rounded,filled,dashed", fillcolor="#ffffff"];
+  }
+
+  subgraph cluster_ext { label="Data layer and external services"; style="rounded,filled"; fillcolor="#eef2f4"; color="#334756"; fontsize=13;
+    DB [label="MongoDB\nprofiles, recommendation_runs,\nfeedback, github_cache", shape=cylinder, fillcolor="#dcfce7", color="#166534"];
+    GH [label="GitHub REST API\n(repositories, issues)", fillcolor="#e5e7eb", color="#334756"];
+    AI [label="LLM provider\n(optional, OpenAI-compatible)", style="rounded,filled,dashed", fillcolor="#ffffff", color="#334756"];
+  }
+
+  FE -> GW [label="HTTP / JSON", dir=both];
+  GW -> API [label="proxy /api/*", dir=both];
+  API -> VAL; API -> REC; API -> GHC; API -> ST; API -> LLM [style=dashed];
+  GHC -> ST [label="cache", style=dashed];
+  ST -> DB [label="pymongo", dir=both];
+  GHC -> GH [label="HTTPS", dir=both];
+  LLM -> AI [style=dashed, dir=both];
+}

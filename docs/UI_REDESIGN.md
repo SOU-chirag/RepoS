@@ -1,0 +1,4 @@
+# RepoLens 2.0 UI refresh
+Inspired by the supplied GitSearchAI HTML: blue primary, teal secondary, lavender-white surfaces, centered hero, mode cards, split discovery workspace and compact navigation. The original React routes, API requests and backend are retained. No sample search data or fabricated performance statistics were copied. Fonts use local system fallbacks; no external CDN is required. Shared CSS refreshes all React pages; Home, Discovery and Header have structural changes. Legacy frontend is unchanged.
+
+Verification: three discovery unit tests passed; modified JSX parsed using TypeScript. Vite build could not run because dependencies are not installed in the execution environment. Browser rendering and live integration remain unverified. Run `npm ci` and `npm run build` in frontend, then use the existing project startup instructions.

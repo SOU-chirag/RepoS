@@ -1,0 +1,59 @@
+digraph ER {
+  rankdir=LR; nodesep=0.45; ranksep=1.1; fontname="Helvetica";
+  labelloc=t; label="Entity-Relationship Diagram - RepoLens (MongoDB collections)"; fontsize=18;
+  node [shape=plain, fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=11, color="#0f766e", penwidth=1.6, dir=none];
+
+  profiles [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#0f766e"><font color="white"><b>PROFILES</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> _id : ObjectId</td></tr>
+    <tr><td align="left">name : string</td></tr>
+    <tr><td align="left">experience_level : string</td></tr>
+    <tr><td align="left">skills : array&lt;string&gt;</td></tr>
+    <tr><td align="left">interests : array&lt;string&gt;</td></tr>
+    <tr><td align="left">created_at : datetime</td></tr></table>>];
+
+  runs [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#0f766e"><font color="white"><b>RECOMMENDATION_RUNS</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> _id : ObjectId</td></tr>
+    <tr><td align="left"><b>FK</b> profile_id : ObjectId</td></tr>
+    <tr><td align="left">created_at : datetime</td></tr>
+    <tr><td align="left">meta : object (counts, cache hits)</td></tr>
+    <tr><td align="left">recommendations : array&lt;object&gt;</td></tr></table>>];
+
+  recs [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#f4f7f8">
+    <tr><td bgcolor="#334756"><font color="white"><b>RECOMMENDATION</b> (embedded in run)</font></td></tr>
+    <tr><td align="left">issue_title, issue_url, issue_number</td></tr>
+    <tr><td align="left">repo_full_name, repo_url, repo_language</td></tr>
+    <tr><td align="left">repo_stars, labels[], comments</td></tr>
+    <tr><td align="left">match_score : number (0-100)</td></tr>
+    <tr><td align="left">score_breakdown : object</td></tr>
+    <tr><td align="left">difficulty : string</td></tr>
+    <tr><td align="left">skills_to_learn[], reasons[]</td></tr>
+    <tr><td align="left">ai_summary : string | null</td></tr></table>>];
+
+  feedback [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#0f766e"><font color="white"><b>FEEDBACK</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> _id : ObjectId</td></tr>
+    <tr><td align="left"><b>FK</b> profile_id : ObjectId (optional)</td></tr>
+    <tr><td align="left"><b>FK</b> run_id : ObjectId (optional)</td></tr>
+    <tr><td align="left">issue_url : string (optional)</td></tr>
+    <tr><td align="left">rating : int 1-5 (optional)</td></tr>
+    <tr><td align="left">helpful : bool (optional)</td></tr>
+    <tr><td align="left">comment : string</td></tr>
+    <tr><td align="left">created_at : datetime</td></tr></table>>];
+
+  cache [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#92400e"><font color="white"><b>GITHUB_CACHE</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> _id : string (SHA-1 of request)</td></tr>
+    <tr><td align="left">data : object | array</td></tr>
+    <tr><td align="left">created_at : datetime</td></tr>
+    <tr><td align="left">expires_at : datetime (TTL index)</td></tr></table>>];
+
+  profiles -> runs     [taillabel="1", headlabel="0..*", label="requests"];
+  runs -> recs         [taillabel="1", headlabel="0..20", label="contains"];
+  profiles -> feedback [taillabel="0..1", headlabel="0..*", label="gives"];
+  runs -> feedback     [taillabel="0..1", headlabel="0..*", label="is about", constraint=false];
+  feedback -> recs     [style=dashed, color="#6b7280", taillabel="0..*", headlabel="0..1", label="issue_url\n(logical link)", fontcolor="#6b7280", constraint=false];
+  {rank=same; profiles; cache}
+  cache -> profiles [style=invis];
+}

@@ -1,0 +1,40 @@
+services:
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE: ${SITE:?set SITE}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+    depends_on: [gateway]
+  gateway:
+    build:
+      context: .
+      target: gateway
+    restart: unless-stopped
+    environment:
+      ENGINE_URL: http://backend:8000
+      TRUST_EDGE: "true"
+    depends_on: [backend]
+  backend:
+    build:
+      context: .
+      target: backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PRODUCTION: "true"
+      COOKIE_SECURE: "true"
+      REPO_STORAGE_DIR: /app/data/repositories
+      MONGO_URI: ${MONGO_URI:?set MONGO_URI}
+    volumes: ["sources:/app/data/repositories"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/ready',timeout=5)"]
+      interval: 20s
+      timeout: 8s
+      retries: 5
+volumes:
+  sources:
+  certs:

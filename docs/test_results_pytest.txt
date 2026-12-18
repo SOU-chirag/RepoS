@@ -1,0 +1,59 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/claude/work/backend
+plugins: platformdirs-4.13.0, anyio-4.16.0
+collecting ... collected 44 items
+
+tests/test_api.py::test_health_reports_database PASSED                   [  2%]
+tests/test_api.py::test_recommendation_flow_saves_to_database PASSED     [  4%]
+tests/test_api.py::test_invalid_profile_returns_422_with_field_errors PASSED [  6%]
+tests/test_api.py::test_unknown_run_id PASSED                            [  9%]
+tests/test_api.py::test_feedback_saved_and_validated PASSED              [ 11%]
+tests/test_api.py::test_admin_requires_key PASSED                        [ 13%]
+tests/test_api.py::test_admin_stats_reflect_real_data PASSED             [ 15%]
+tests/test_api.py::test_no_results_message PASSED                        [ 18%]
+tests/test_api.py::test_github_errors_map_to_http_status PASSED          [ 20%]
+tests/test_api.py::test_llm_is_skipped_when_disabled PASSED              [ 22%]
+tests/test_api.py::test_llm_failure_does_not_break_recommendations PASSED [ 25%]
+tests/test_db_unavailable.py::test_api_returns_503_when_mongodb_is_down PASSED [ 27%]
+tests/test_github_client.py::test_rate_limit_raises_specific_error PASSED [ 29%]
+tests/test_github_client.py::test_other_http_error PASSED                [ 31%]
+tests/test_github_client.py::test_network_failure PASSED                 [ 34%]
+tests/test_github_client.py::test_pull_requests_are_filtered_and_none_body_ok PASSED [ 36%]
+tests/test_github_client.py::test_cache_prevents_second_http_call PASSED [ 38%]
+tests/test_github_client.py::test_build_queries_limits_and_uses_language PASSED [ 40%]
+tests/test_github_client.py::test_find_candidates_dedupes_and_limits PASSED [ 43%]
+tests/test_recommender.py::test_difficulty_beginner_label PASSED         [ 45%]
+tests/test_recommender.py::test_difficulty_advanced PASSED               [ 47%]
+tests/test_recommender.py::test_difficulty_default_is_intermediate PASSED [ 50%]
+tests/test_recommender.py::test_matching_language_scores_higher_than_other_language PASSED [ 52%]
+tests/test_recommender.py::test_difficulty_fit_beginner_prefers_beginner_issue PASSED [ 54%]
+tests/test_recommender.py::test_score_is_between_0_and_100_and_breakdown_within_weights PASSED [ 56%]
+tests/test_recommender.py::test_skills_to_learn_excludes_known_skills PASSED [ 59%]
+tests/test_recommender.py::test_java_does_not_match_javascript PASSED    [ 61%]
+tests/test_recommender.py::test_recommend_sorts_descending_and_limits_per_repo PASSED [ 63%]
+tests/test_recommender.py::test_reasons_are_generated PASSED             [ 65%]
+tests/test_recommender.py::test_tfidf_similarity_ranks_relevant_issue_higher PASSED [ 68%]
+tests/test_recommender.py::test_tfidf_similarity_handles_empty_input PASSED [ 70%]
+tests/test_schemas.py::test_skills_are_lowercased_aliased_and_deduplicated PASSED [ 72%]
+tests/test_schemas.py::test_invalid_profiles_rejected[bad0] PASSED       [ 75%]
+tests/test_schemas.py::test_invalid_profiles_rejected[bad1] PASSED       [ 77%]
+tests/test_schemas.py::test_invalid_profiles_rejected[bad2] PASSED       [ 79%]
+tests/test_schemas.py::test_invalid_profiles_rejected[bad3] PASSED       [ 81%]
+tests/test_schemas.py::test_invalid_profiles_rejected[bad4] PASSED       [ 84%]
+tests/test_schemas.py::test_invalid_profiles_rejected[bad5] PASSED       [ 86%]
+tests/test_schemas.py::test_invalid_profiles_rejected[bad6] PASSED       [ 88%]
+tests/test_schemas.py::test_invalid_profiles_rejected[bad7] PASSED       [ 90%]
+tests/test_schemas.py::test_invalid_profiles_rejected[bad8] PASSED       [ 93%]
+tests/test_schemas.py::test_c_plus_plus_and_csharp_are_accepted PASSED   [ 95%]
+tests/test_schemas.py::test_feedback_needs_something PASSED              [ 97%]
+tests/test_schemas.py::test_feedback_rating_range_and_url_rules PASSED   [100%]
+
+=============================== warnings summary ===============================
+../../../../usr/local/lib/python3.12/dist-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.12/dist-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 44 passed, 1 warning in 1.65s =========================

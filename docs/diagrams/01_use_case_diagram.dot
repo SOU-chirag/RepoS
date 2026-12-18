@@ -1,0 +1,40 @@
+digraph UseCase {
+  rankdir=LR; splines=true; forcelabels=true; nodesep=0.28; ranksep=0.75; fontname="Helvetica";
+  node [fontname="Helvetica", fontsize=13]; edge [fontname="Helvetica", fontsize=10, color="#334756"];
+  labelloc=t; label="Use Case Diagram - RepoLens"; fontsize=18;
+
+  // actors
+  User  [shape=box, style="filled,rounded", fillcolor="#fff3d6", label="<<actor>>\nUser\n(student / developer)", width=1.6, height=0.9];
+  Admin [shape=box, style="filled,rounded", fillcolor="#fff3d6", label="<<actor>>\nAdmin", width=1.6, height=0.9];
+  GH    [shape=box, style="filled,rounded", fillcolor="#e5e7eb", label="<<external system>>\nGitHub REST API", width=1.9, height=0.9];
+
+  subgraph cluster_system {
+    label="RepoLens System"; style="rounded,filled"; fillcolor="#f4f7f8"; color="#0f766e"; penwidth=2; fontsize=14;
+    node [shape=ellipse, style=filled, fillcolor="#d9f1ee", color="#0f766e"];
+    UC1 [label="Enter skills, interests\nand experience level"];
+    UC2 [label="View recommended\nGitHub issues"];
+    UC3 [label="See match score, difficulty\nand skills to learn"];
+    UC4 [label="Filter and sort results"];
+    UC5 [label="Submit feedback"];
+    UC6 [label="Log in with admin key"];
+    UC7 [label="View usage statistics"];
+    UC8 [label="View searches and feedback"];
+    V   [label="Validate input"];
+    F   [label="Fetch repositories\nand open issues"];
+    S   [label="Score, rank and classify\nissues (recommender)"];
+    L   [label="Generate AI explanation\n(optional LLM)", style="filled,dashed", fillcolor="#ffffff"];
+  }
+
+  User -> UC1 [dir=none]; User -> UC2 [dir=none]; User -> UC3 [dir=none];
+  User -> UC4 [dir=none]; User -> UC5 [dir=none];
+  Admin -> UC6 [dir=none]; Admin -> UC7 [dir=none]; Admin -> UC8 [dir=none];
+
+  UC1 -> V  [style=dashed, xlabel="<<include>>"];
+  UC2 -> F  [style=dashed, xlabel="<<include>>"];
+  UC2 -> S  [style=dashed, xlabel="<<include>>"];
+  UC3 -> UC2 [constraint=false, style=dashed, xlabel="<<include>>"];
+  UC7 -> UC6 [constraint=false, style=dashed, xlabel="<<include>>"];
+  UC8 -> UC6 [constraint=false, style=dashed, xlabel="<<include>>"];
+  L  -> UC2 [constraint=false, style=dashed, xlabel="<<extend>>"];
+  F -> GH [dir=none];
+}

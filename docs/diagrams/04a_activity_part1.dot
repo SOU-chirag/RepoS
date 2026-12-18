@@ -1,0 +1,30 @@
+digraph ActivityA {
+  rankdir=TB; nodesep=0.45; ranksep=0.4; fontname="Helvetica"; labelloc=t; label="Activity Diagram (part 1 of 2) - Submit profile, validate, fetch from GitHub"; fontsize=18;
+  node [fontname="Helvetica", fontsize=13, shape=box, style="rounded,filled", fillcolor="#d9f1ee", color="#0f766e"];
+  edge [fontname="Helvetica", fontsize=12, color="#334756"];
+  start [shape=circle, label="", width=0.28, style=filled, fillcolor=black];
+  enderr [shape=doublecircle, label="", width=0.24, style=filled, fillcolor=black];
+  cont [shape=circle, label="A", width=0.4, style=filled, fillcolor="#ffffff", color="#334756"];
+  a1 [label="User enters name, experience level,\nskills and interests"];
+  d1 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="Browser checks\ninput valid?"];
+  e1 [fillcolor="#fee2e2", color="#991b1b", label="Show field errors"];
+  a2 [label="Browser sends\nPOST /api/recommendations"];
+  d2 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="Server validation\n(Pydantic) OK?"];
+  e2 [fillcolor="#fee2e2", color="#991b1b", label="Return 422\nwith field messages"];
+  a3 [label="Save profile in MongoDB"];
+  d3 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="MongoDB\navailable?"];
+  e3 [fillcolor="#fee2e2", color="#991b1b", label="Return 503\n\"Database is unavailable\""];
+  a4 [label="Build GitHub search queries\n(language + interest,\ngood-first-issues > 0)"];
+  d4 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="Response in\nMongoDB cache?"];
+  a5 [label="Call GitHub REST API\n(repositories, then open issues)"];
+  d5 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="GitHub call\nsucceeded?"];
+  e5 [fillcolor="#fee2e2", color="#991b1b", label="Return 429 (rate limit)\nor 502 with message"];
+  a6 [label="Store response in cache (TTL)"];
+  start -> a1 -> d1; d1 -> e1 [label="no"]; e1 -> a1 [constraint=false];
+  d1 -> a2 [label="yes"]; a2 -> d2; d2 -> e2 [label="no"]; d2 -> a3 [label="yes"]; a3 -> d3;
+  d3 -> e3 [label="no"]; d3 -> a4 [label="yes"]; a4 -> d4;
+  d4 -> cont [label="yes (use cache)"]; d4 -> a5 [label="no"]; a5 -> d5;
+  d5 -> e5 [label="no"]; d5 -> a6 [label="yes"]; a6 -> cont;
+  e2 -> enderr; e3 -> enderr; e5 -> enderr;
+  {rank=same; d1; e1} {rank=same; d2; e2} {rank=same; d3; e3} {rank=same; d5; e5}
+}

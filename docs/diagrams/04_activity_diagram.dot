@@ -1,0 +1,46 @@
+digraph Activity {
+  rankdir=TB; nodesep=0.5; ranksep=0.42; fontname="Helvetica";
+  labelloc=t; label="Activity Diagram - Getting recommendations in RepoLens"; fontsize=18;
+  node [fontname="Helvetica", fontsize=13, shape=box, style="rounded,filled", fillcolor="#d9f1ee", color="#0f766e"];
+  edge [fontname="Helvetica", fontsize=12, color="#334756"];
+
+  start [shape=circle, label="", width=0.28, style=filled, fillcolor=black];
+  endok [shape=doublecircle, label="", width=0.24, style=filled, fillcolor=black];
+  enderr [shape=doublecircle, label="", width=0.24, style=filled, fillcolor=black];
+
+  a1 [label="User opens RepoLens and enters name,\nexperience level, skills and interests"];
+  d1 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="Browser checks\ninput valid?"];
+  e1 [label="Show field errors", fillcolor="#fee2e2", color="#991b1b"];
+  a2 [label="Browser sends POST /api/recommendations"];
+  d2 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="Server validation\n(Pydantic) OK?"];
+  e2 [label="Return 422 with field messages", fillcolor="#fee2e2", color="#991b1b"];
+  a3 [label="Save profile in MongoDB"];
+  d3 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="MongoDB\navailable?"];
+  e3 [label="Return 503\n\"Database is unavailable\"", fillcolor="#fee2e2", color="#991b1b"];
+  a4 [label="Build GitHub search queries from skills\n(language + interest, good-first-issues > 0)"];
+  d4 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="Response in\nMongoDB cache?"];
+  a5 [label="Call GitHub REST API\n(repositories, then open issues)"];
+  d5 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="GitHub call\nsucceeded?"];
+  e5 [label="Return 429 (rate limit) or 502\nwith readable message", fillcolor="#fee2e2", color="#991b1b"];
+  a6 [label="Store response in cache (TTL)"];
+  a7 [label="Recommender: estimate difficulty, score each issue\n(skills 40, interests 20, difficulty fit 25,\nproject health 10, issue quality 5), find skills to learn"];
+  a8 [label="Sort by score, keep max 4 issues per repository, take top 20"];
+  d6 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="User asked for AI summary\nand LLM configured?"];
+  a9 [label="Add short AI explanation\nto top 3 results", style="rounded,filled,dashed", fillcolor="#ffffff"];
+  a10 [label="Save recommendation run in MongoDB"];
+  a11 [label="Browser shows cards: score, difficulty,\nskills to learn, reasons, GitHub link"];
+  d7 [shape=diamond, style=filled, fillcolor="#fff3d6", color="#b45309", label="User gives\nfeedback?"];
+  a12 [label="POST /api/feedback, saved in MongoDB"];
+
+  start -> a1 -> d1;
+  d1 -> e1 [label="no"]; e1 -> a1 [constraint=false];
+  d1 -> a2 [label="yes"]; a2 -> d2;
+  d2 -> e2 [label="no"]; d2 -> a3 [label="yes"]; a3 -> d3;
+  d3 -> e3 [label="no"]; d3 -> a4 [label="yes"]; a4 -> d4;
+  d4 -> a7 [label="yes (use cached data)"]; d4 -> a5 [label="no"]; a5 -> d5;
+  d5 -> e5 [label="no"]; d5 -> a6 [label="yes"]; a6 -> a7;
+  a7 -> a8 -> d6; d6 -> a9 [label="yes"]; d6 -> a10 [label="no"]; a9 -> a10;
+  a10 -> a11 -> d7; d7 -> a12 [label="yes"]; d7 -> endok [label="no"]; a12 -> endok;
+  e2 -> enderr; e3 -> enderr; e5 -> enderr;
+  {rank=same; d1; e1} {rank=same; d2; e2} {rank=same; d3; e3} {rank=same; d5; e5}
+}

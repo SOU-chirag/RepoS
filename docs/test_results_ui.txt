@@ -1,0 +1,21 @@
+PASS  home page loads and shows database status
+PASS  empty name shows an error
+PASS  empty skills shows an error
+PASS  server-side validation error is displayed
+PASS  old error messages disappear when the user edits the form
+PASS  skills are added as chips
+PASS  result cards rendered (6)
+PASS  cards sorted by match score [98, 81, 73, 64, 49, 36]
+PASS  difficulty badge on every card
+PASS  'skills to learn' shown
+PASS  difficulty filter works
+PASS  sort by stars works
+PASS  no script elements injected into results
+PASS  thumbs-up feedback accepted by the API
+PASS  general feedback form works
+PASS  admin rejects a wrong key
+PASS  admin dashboard shows stats
+PASS  admin tables show the saved search and feedback
+PASS  mobile layout (390px) has no horizontal scrolling
+PASS  no JavaScript console errors 
+ALL UI CHECKS PASSED

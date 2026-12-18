@@ -1,0 +1,43 @@
+services:
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  backend:
+    build:
+      context: .
+      target: backend
+    env_file: .env
+    environment:
+      MONGO_URI: ${COMPOSE_MONGO_URI:-mongodb://mongo:27017}
+      REPO_STORAGE_DIR: /app/data/repositories
+    volumes:
+      - repo_data:/app/data/repositories
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/ready', timeout=5)"]
+      interval: 15s
+      timeout: 8s
+      retries: 10
+  gateway:
+    build:
+      context: .
+      target: gateway
+    environment:
+      ENGINE_URL: http://backend:8000
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  mongo_data:
+  repo_data:

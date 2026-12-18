@@ -1,0 +1,16 @@
+Live GitHub repository search (real API calls)
+
+QUERY: web development language:python good-first-issues:>0 stars:20..30000 archived:false | sort: None
+  spec-first/connexion                     Python     stars=4614    open_issues=190
+  sandip2224/Best-Web-Development-Resources Python     stars=48      open_issues=5
+  gimlet-ai/tddGPT                         Python     stars=144     open_issues=30
+  AtelierSoude/OpenRepairPlatform          Python     stars=39      open_issues=65
+  endormi/awesome-dj                       Python     stars=25      open_issues=5
+QUERY: language:python good-first-issues:>0 stars:20..30000 archived:false | sort: stars
+  Ebazhanov/linkedin-skill-assessments-quizzes Python     stars=28857   open_issues=20
+  getredash/redash                         Python     stars=28833   open_issues=813
+  mlflow/mlflow                            Python     stars=28323   open_issues=2191
+  huggingface/lerobot                      Python     stars=28029   open_issues=967
+  PrefectHQ/fastmcp                        Python     stars=28020   open_issues=409
+
+real HTTP calls made: 2

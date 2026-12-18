@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+.venv/
+node_modules/
+frontend/dist/
+data/
+RepoLens-2.0-redesign_Final_test/
+backend/.incoming/
+backend/6b2252990dbb966bdc455a73/
+backend/6b23f8cbb7d51158df91ab43/
+backend/6b252bce8357446b60b3d058/

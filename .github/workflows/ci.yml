@@ -1,0 +1,36 @@
+name: RepoLens CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m pytest backend/tests -q
+      - run: python scripts/integration_mongo.py
+        env:
+          TEST_MONGO_URI: mongodb://localhost:27017
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: cd frontend && npm ci && node --test tests/*.test.js && npm run build
+      - run: cd server && npm ci && npm test
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target backend -t repolens-backend .
+      - run: docker build --target gateway -t repolens-gateway .

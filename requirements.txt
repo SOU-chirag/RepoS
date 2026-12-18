@@ -1,0 +1,19 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pymongo>=4.6
+requests>=2.31
+scikit-learn>=1.4
+python-dotenv>=1.0
+PyJWT>=2.8
+python-multipart>=0.0.9      # file uploads (Sprint 2)
+cryptography>=42.0            # encrypts the stored GitHub token (Sprint 2)
+numpy>=1.26                  # vectors (Sprint 3)
+faiss-cpu>=1.8                # vector index for code search (Sprint 3); without it a numpy fallback is used
+# Real meaning-based search (Sprint 3). Pulls in PyTorch (large) and downloads the model (~90 MB) on first use.
+# Without it RepoLens still runs, using an offline keyword-style fallback. Install with:  pip install sentence-transformers
+# sentence-transformers>=3.0
+langgraph>=1.0               # the agent workflow engine (Sprint 4); also installs langchain-core
+# --- only needed to run the tests ---
+pytest>=8.0
+httpx>=0.27
+mongomock>=4.1

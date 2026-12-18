@@ -1,0 +1,63 @@
+digraph Classes {
+  rankdir=TB; nodesep=0.3; ranksep=0.7; fontname="Helvetica";
+  labelloc=t; label="Class Diagram - RepoLens backend (Python)"; fontsize=18;
+  node [shape=plain, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9, color="#334756"];
+
+  API [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#0f766e"><font color="white"><b>RepoLensAPI</b> &lt;&lt;FastAPI app, main.py&gt;&gt;</font></td></tr>
+    <tr><td align="left">lifespan()<br align="left"/>get_store() / get_github()<br align="left"/>require_admin(key)<br align="left"/></td></tr>
+    <tr><td align="left">health()<br align="left"/>create_recommendations(profile)<br align="left"/>get_recommendations(run_id)<br align="left"/>submit_feedback(feedback)<br align="left"/>admin_stats() / admin_feedback() / admin_runs()<br align="left"/></td></tr></table>>];
+
+  PI [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#334756"><font color="white"><b>ProfileInput</b> &lt;&lt;pydantic&gt;&gt;</font></td></tr>
+    <tr><td align="left">name : str<br align="left"/>experience_level : Literal<br align="left"/>skills : List[str]<br align="left"/>interests : List[str]<br align="left"/>use_ai_summary : bool<br align="left"/></td></tr>
+    <tr><td align="left">check_name()<br align="left"/>check_skills()<br align="left"/>check_interests()<br align="left"/></td></tr></table>>];
+
+  FI [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#334756"><font color="white"><b>FeedbackInput</b> &lt;&lt;pydantic&gt;&gt;</font></td></tr>
+    <tr><td align="left">profile_id, run_id : str?<br align="left"/>issue_url : str?<br align="left"/>rating : int? (1-5)<br align="left"/>helpful : bool?<br align="left"/>comment : str<br align="left"/></td></tr>
+    <tr><td align="left">check_ids() / check_url()<br align="left"/>need_some_feedback()<br align="left"/></td></tr></table>>];
+
+  GC [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#0f766e"><font color="white"><b>GitHubClient</b></font></td></tr>
+    <tr><td align="left">token : str<br align="left"/>cache : MongoStore<br align="left"/>ttl, timeout : int<br align="left"/>api_calls, cache_hits : int<br align="left"/></td></tr>
+    <tr><td align="left">_get(path, params)<br align="left"/>search_repositories(query, sort)<br align="left"/>build_queries(languages, skills, interests)<br align="left"/>get_open_issues(repo)<br align="left"/>find_candidates(profile, max_repos)<br align="left"/></td></tr></table>>];
+
+  GE [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#b45309"><font color="white"><b>GitHubError</b> &lt;&lt;Exception&gt;&gt;</font></td></tr></table>>];
+  GR [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#b45309"><font color="white"><b>GitHubRateLimitError</b></font></td></tr></table>>];
+
+  RC [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#0f766e"><font color="white"><b>Recommender</b></font></td></tr>
+    <tr><td align="left">WEIGHTS : dict (40/20/25/10/5)<br align="left"/></td></tr>
+    <tr><td align="left">estimate_difficulty(issue) : str<br align="left"/>technologies_in(text) : Counter<br align="left"/>skills_to_learn(profile, issue, text)<br align="left"/>score_issue(profile, issue) : dict<br align="left"/>recommend(profile, issues, limit)<br align="left"/></td></tr></table>>];
+
+  LH [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#334756"><font color="white"><b>LLMHelper</b> &lt;&lt;optional&gt;&gt;</font></td></tr>
+    <tr><td align="left">enabled : bool (property)<br align="left"/></td></tr>
+    <tr><td align="left">summarize(profile, rec) : str?<br align="left"/></td></tr></table>>];
+
+  MS [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#0f766e"><font color="white"><b>MongoStore</b></font></td></tr>
+    <tr><td align="left">db : pymongo Database<br align="left"/></td></tr>
+    <tr><td align="left">save_profile(profile) : str<br align="left"/>save_run(profile_id, recs, meta) : str<br align="left"/>get_run(run_id)<br align="left"/>save_feedback(data) : str<br align="left"/>cache_get(key) / cache_set(key, data, ttl)<br align="left"/>admin_stats() / recent_feedback() / recent_runs()<br align="left"/></td></tr></table>>];
+
+  ST [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#334756"><font color="white"><b>Settings</b> &lt;&lt;config.py&gt;&gt;</font></td></tr>
+    <tr><td align="left">MONGO_URI, MONGO_DB_NAME<br align="left"/>GITHUB_TOKEN, ADMIN_KEY<br align="left"/>CACHE_TTL_MINUTES, MAX_REPOS, MAX_RESULTS<br align="left"/>LLM_ENABLED, LLM_API_URL, LLM_API_KEY, LLM_MODEL<br align="left"/></td></tr></table>>];
+
+  API -> PI [style=dashed, arrowhead=vee, label="validates with"];
+  API -> FI [style=dashed, arrowhead=vee, label="validates with"];
+  API -> GC [arrowhead=vee, label="uses"];
+  API -> RC [arrowhead=vee, label="uses"];
+  API -> LH [arrowhead=vee, label="uses"];
+  API -> MS [arrowhead=vee, label="uses"];
+  GC -> MS [dir=both, arrowtail=odiamond, arrowhead=none, label="cache 0..1"];
+  GC -> GE [style=dashed, arrowhead=vee, label="raises"];
+  GR -> GE [arrowhead=empty];
+  LH -> ST [style=dashed, arrowhead=vee, label="reads"];
+  GC -> ST [style=dashed, arrowhead=vee, label="reads"];
+  {rank=same; PI; FI; GC; RC}
+  {rank=same; LH; MS; ST; GE; GR}
+}
